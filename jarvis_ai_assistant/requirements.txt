@@ -1,0 +1,10 @@
+# Core runtime dependencies (see README_TUTORIAL.txt section 8 for what each does)
+python-dotenv==1.0.1
+requests==2.32.3
+SpeechRecognition==3.10.4
+PyAudio==0.2.14
+pyttsx3==2.98
+psutil==6.1.1
+
+# Testing
+pytest==8.3.4

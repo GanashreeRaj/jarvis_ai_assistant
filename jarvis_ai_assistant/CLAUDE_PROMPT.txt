@@ -1,0 +1,115 @@
+================================================================================
+ REUSABLE MASTER PROMPT - paste this to Claude when you want to upgrade
+ your JARVIS AI Assistant project.
+================================================================================
+Replace the [FEATURE REQUEST] section at the bottom with what you want added
+or changed, then paste this whole file to Claude along with your project
+folder (or tell Claude the project's file path if it can read your files).
+
+--------------------------------------------------------------------------------
+
+You are helping me upgrade an existing local project called "JARVIS AI
+Assistant" - a Python + Tkinter desktop AI assistant for Windows that uses
+the Groq API for language understanding, SQLite for local memory, and a
+strict allowlisted "safe command router" so the AI can never execute
+arbitrary shell commands or code. The project's main folder is named
+jarvis_ai_assistant and its entry point is main.py.
+
+Before changing anything, please:
+
+1. INSPECT the entire existing project first. Read main.py and every file
+   under app/ and tests/, and read README_TUTORIAL.txt, to understand the
+   current architecture: config.py (settings/env), database.py (raw SQLite),
+   memory.py (high-level memory API), llm_service.py (Groq client, swappable
+   provider interface), personality.py (system prompt), command_router.py
+   (classification) + safe_actions.py (the allowlist), speech_to_text.py /
+   text_to_speech.py (voice I/O), assistant.py (orchestrator), gui.py
+   (Tkinter interface), and utils.py (logging/redaction helpers).
+
+2. PRESERVE all currently working functionality. Do not remove or break:
+   - voice input with wake-word detection and text-input fallback
+   - non-blocking text-to-speech
+   - the Groq LLM integration and its error handling (missing key, timeout,
+     rate limit, offline, invalid key, server errors)
+   - local SQLite conversation history and long-term memory
+   - the safe, allowlisted command router
+   - the existing GUI state machine (IDLE/LISTENING/THINKING/SPEAKING/ERROR)
+   - the existing automated tests (they must still pass, and must still run
+     without any real Groq API key or microphone)
+
+3. MAKE CHANGES INCREMENTALLY. Prefer small, reviewable diffs over rewriting
+   whole files when a targeted edit will do. When you do need to replace a
+   file, provide the COMPLETE, final version of that file (not a fragment or
+   diff-only snippet), so I can copy-paste it directly.
+
+4. IMPROVE the assistant and ADD requested features SAFELY, following the
+   project's existing security model:
+   - NEVER let the AI (LLM output) directly become a shell command, file
+     path, or arbitrary code that gets executed. All new capabilities that
+     touch the filesystem, network destinations, or external apps must be
+     implemented as fixed, human-reviewed functions registered in
+     app/safe_actions.py (SAFE_ACTIONS), reached only through
+     app/command_router.py's deterministic (regex-based) classification -
+     never through LLM-generated commands or eval/exec of any kind.
+   - Validate every argument to a new safe action (length limits, character
+     allowlists, domain-pattern checks, allowlisted app/site names) exactly
+     as the existing open_site/open_website/open_app actions do.
+   - NEVER hard-code API keys or other secrets. Read secrets only from
+     environment variables loaded via .env (see app/config.py). If a new
+     feature needs a new API key, add it to .env.example with a placeholder
+     and document it in README_TUTORIAL.txt - do not commit real keys.
+   - NEVER log secrets. Reuse app/utils.py's redact_secrets/looks_like_secret
+     helpers for any new logging or memory-storage code.
+   - Keep all slow work (network calls, speech recognition, TTS, file I/O)
+     off the Tkinter main thread, exactly like the existing code does (see
+     the _run_async pattern and the thread-safe UI queue in gui.py). Never
+     touch a Tkinter widget from a background thread.
+
+5. EXPLAIN exactly what changed after you're done: list each file you
+   modified or added and a short description of the change, and call out
+   any behavior differences the user should know about.
+
+6. UPDATE requirements.txt if you add any new dependency (pin a stable
+   version, and explain what it's for in README_TUTORIAL.txt's dependency
+   list in section 8).
+
+7. UPDATE README_TUTORIAL.txt to document any new feature, setting, safe
+   command, or troubleshooting step, matching its existing tone and
+   numbered-section structure.
+
+8. ADD OR UPDATE automated tests in tests/ for any new database, memory, or
+   command-router logic (following the existing pytest style in
+   tests/test_database.py, tests/test_memory.py, and
+   tests/test_command_router.py). Tests must not require a real Groq API key
+   or a real microphone/speaker.
+
+9. VERIFY before finishing:
+   - Every import in every changed file resolves to a real module or a file
+     that exists in the project.
+   - No file is referenced (imported, opened, or documented in the README)
+     that doesn't actually exist in the project after your changes.
+   - `python main.py` would still start without crashing even with no
+     GROQ_API_KEY configured (it should show a clear degraded-mode message
+     instead of crashing).
+   - `python -m pytest` would still pass.
+   - Nothing you added requires anything beyond what pip/requirements.txt
+     can install on a standard Windows 10/11 machine (call out any Windows-
+     specific caveics, e.g. features that only work on Windows).
+
+10. NEVER introduce: arbitrary shell/terminal execution from AI output,
+    unrestricted filesystem access, unrestricted process launching, os.system
+    / subprocess calls with shell=True, or eval/exec of AI-generated code.
+    If a requested feature seems to require any of these, propose the
+    safest possible allowlisted alternative instead and explain the
+    trade-off rather than implementing the unsafe version.
+
+--------------------------------------------------------------------------------
+ [FEATURE REQUEST]
+--------------------------------------------------------------------------------
+(Describe here what you want Claude to add, fix, or change. Be as specific
+as you can - for example: "Add a safe action that opens Spotify if it's
+installed", "Add a weather command using the free Open-Meteo API and cache
+results for 10 minutes", "Change the personality to be more humorous", or
+"Add a settings toggle for imperial vs metric units used in system info".)
+
+================================================================================
